@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên hệ - ICOGroup Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 260px;
+            background: linear-gradient(180deg, #1e3a5f 0%, #0d1b2a 100%);
+            color: white;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 24px;
+        }
+
+        .sidebar-logo span {
+            color: #f97316;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+        }
+
+        .nav-item.active {
+            border-left: 3px solid #f97316;
+        }
+
+        .main {
+            margin-left: 260px;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            color: #1e293b;
+            font-size: 28px;
+        }
+
+        .btn-logout {
+            padding: 10px 20px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-body {
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            color: #64748b;
+            font-weight: 500;
+            font-size: 14px;
+            background: #f8fafc;
+        }
+
+        td {
+            color: #334155;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge.read {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .badge.unread {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .message-cell {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #1e293b;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .detail-row {
+            margin-bottom: 15px;
+        }
+
+        .detail-row label {
+            color: #64748b;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .detail-row p {
+            color: #1e293b;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-logo">
+            <h1>ICO<span>Group</span></h1>
+        </div>
+        <a href="dashboard.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                </path>
+            </svg>Dashboard</a>
+        <a href="contents.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z">
+                </path>
+            </svg>Nội dung</a>
+        <a href="registrations.html" class="nav-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                </path>
+            </svg>Đăng ký tư vấn</a>
+        <a href="contacts.html" class="nav-item active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                </path>
+            </svg>Liên hệ</a>
+    </nav>
+
+    <main class="main">
+        <div class="header">
+            <h2>Quản lý liên hệ</h2>
+            <button class="btn-logout" onclick="logout()">Đăng xuất</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header"
+                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <h3>Danh sách liên hệ</h3>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <select id="filterRead" style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px;">
+                        <option value="">Tất cả</option>
+                        <option value="false">Chưa đọc</option>
+                        <option value="true">Đã đọc</option>
+                    </select>
+                    <input type="date" id="startDate"
+                        style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px;" title="Từ ngày">
+                    <input type="date" id="endDate"
+                        style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px;" title="Đến ngày">
+                    <button onclick="exportCSV()" class="btn-action"
+                        style="background: #22c55e; color: white; padding: 8px 16px; font-size: 14px;">
+                        📥 Xuất CSV
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Họ tên</th>
+                            <th>Điện thoại</th>
+                            <th>Email</th>
+                            <th>Chủ đề</th>
+                            <th>Nội dung</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày gửi</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="9" class="empty">Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Chi tiết liên hệ</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/auth/me', { credentials: 'include' });
+                const data = await res.json();
+                if (!data.success) window.location.href = '/admin/login.html';
+            } catch (e) { window.location.href = '/admin/login.html'; }
+        }
+
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+            window.location.href = '/admin/login.html';
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch('/api/contacts?limit=100', { credentials: 'include' });
+                const data = await res.json();
+                const tbody = document.getElementById('tableBody');
+
+                if (!data.success || data.data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="empty">Chưa có liên hệ nào</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.data.map(c => `
+          <tr>
+            <td>${c.id}</td>
+            <td><strong>${c.full_name}</strong></td>
+            <td>${c.phone}</td>
+            <td>${c.email || '-'}</td>
+            <td>${c.subject}</td>
+            <td class="message-cell">${c.message}</td>
+            <td><span class="badge ${c.is_read ? 'read' : 'unread'}">${c.is_read ? 'Đã đọc' : 'Chưa đọc'}</span></td>
+            <td>${new Date(c.created_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
+            <td>
+              <button class="btn-action btn-primary" onclick="viewDetail(${c.id})">Xem</button>
+              <button class="btn-action btn-danger" onclick="deleteItem(${c.id})">Xóa</button>
+            </td>
+          </tr>
+        `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        let contactsData = [];
+        async function viewDetail(id) {
+            // Mark as read
+            await fetch(`/api/contacts/${id}/read`, { method: 'PATCH', credentials: 'include' });
+
+            const res = await fetch('/api/contacts?limit=100', { credentials: 'include' });
+            const data = await res.json();
+            const contact = data.data.find(c => c.id === id);
+
+            if (contact) {
+                document.getElementById('modalBody').innerHTML = `
+          <div class="detail-row"><label>Họ tên</label><p>${contact.full_name}</p></div>
+          <div class="detail-row"><label>Điện thoại</label><p>${contact.phone}</p></div>
+          <div class="detail-row"><label>Email</label><p>${contact.email || '-'}</p></div>
+          <div class="detail-row"><label>Chủ đề</label><p>${contact.subject}</p></div>
+          <div class="detail-row"><label>Nội dung</label><p style="white-space:pre-wrap">${contact.message}</p></div>
+          <div class="detail-row"><label>Ngày gửi</label><p>${new Date(contact.created_at).toLocaleString('vi-VN')}</p></div>
+        `;
+                document.getElementById('modal').classList.add('show');
+                loadData(); // Refresh to update read status
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('show');
+        }
+
+        async function deleteItem(id) {
+            if (!confirm('Bạn có chắc muốn xóa?')) return;
+            await fetch(`/api/contacts/${id}`, { method: 'DELETE', credentials: 'include' });
+            loadData();
+        }
+
+        function exportCSV() {
+            const isRead = document.getElementById('filterRead').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            let url = '/api/contacts/export/csv?';
+            const params = [];
+            if (isRead) params.push('is_read=' + isRead);
+            if (startDate) params.push('startDate=' + startDate);
+            if (endDate) params.push('endDate=' + endDate);
+            url += params.join('&');
+
+            window.location.href = url;
+        }
+
+        checkAuth();
+        loadData();
+    </script>
+</body>
+
+</html>

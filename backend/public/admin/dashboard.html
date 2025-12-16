@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ICOGroup Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 260px;
+            background: linear-gradient(180deg, #1e3a5f 0%, #0d1b2a 100%);
+            color: white;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 24px;
+        }
+
+        .sidebar-logo span {
+            color: #f97316;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+        }
+
+        .nav-item.active {
+            border-left: 3px solid #f97316;
+        }
+
+        /* Main content */
+        .main {
+            margin-left: 260px;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            color: #1e293b;
+            font-size: 28px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info span {
+            color: #64748b;
+        }
+
+        .btn-logout {
+            padding: 10px 20px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stat-card.orange .number {
+            color: #f97316;
+        }
+
+        .stat-card.blue .number {
+            color: #3b82f6;
+        }
+
+        .stat-card.green .number {
+            color: #22c55e;
+        }
+
+        .stat-card.purple .number {
+            color: #8b5cf6;
+        }
+
+        /* Tables */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            color: #1e293b;
+            font-size: 18px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            color: #64748b;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        td {
+            color: #334155;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge.contacted {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .badge.completed {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .badge.unread {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-logo">
+            <h1>ICO<span>Group</span></h1>
+        </div>
+        <a href="dashboard.html" class="nav-item active">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                </path>
+            </svg>
+            Dashboard
+        </a>
+        <a href="contents.html" class="nav-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z">
+                </path>
+            </svg>
+            Nội dung
+        </a>
+        <a href="registrations.html" class="nav-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                </path>
+            </svg>
+            Đăng ký tư vấn
+        </a>
+        <a href="contacts.html" class="nav-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                </path>
+            </svg>
+            Liên hệ
+        </a>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main">
+        <div class="header">
+            <h2>Dashboard</h2>
+            <div class="user-info">
+                <span id="adminName">Admin</span>
+                <button class="btn-logout" onclick="logout()">Đăng xuất</button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card orange">
+                <h3>Đăng ký mới</h3>
+                <div class="number" id="pendingRegistrations">0</div>
+            </div>
+            <div class="stat-card blue">
+                <h3>Tổng đăng ký</h3>
+                <div class="number" id="totalRegistrations">0</div>
+            </div>
+            <div class="stat-card green">
+                <h3>Liên hệ chưa đọc</h3>
+                <div class="number" id="unreadContacts">0</div>
+            </div>
+            <div class="stat-card purple">
+                <h3>Tổng nội dung</h3>
+                <div class="number" id="totalContents">0</div>
+            </div>
+        </div>
+
+        <!-- Recent registrations -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Đăng ký gần đây</h3>
+                <a href="registrations.html" style="color: #3b82f6; text-decoration: none;">Xem tất cả →</a>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Họ tên</th>
+                            <th>Điện thoại</th>
+                            <th>Chương trình</th>
+                            <th>Quốc gia</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentRegistrations">
+                        <tr>
+                            <td colspan="5" class="loading">Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent contacts -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Liên hệ gần đây</h3>
+                <a href="contacts.html" style="color: #3b82f6; text-decoration: none;">Xem tất cả →</a>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Họ tên</th>
+                            <th>Điện thoại</th>
+                            <th>Chủ đề</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentContacts">
+                        <tr>
+                            <td colspan="4" class="loading">Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Check authentication
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/auth/me', { credentials: 'include' });
+                const data = await res.json();
+                if (!data.success) {
+                    window.location.href = '/admin/login.html';
+                    return;
+                }
+                document.getElementById('adminName').textContent = data.data.name || data.data.username;
+            } catch (e) {
+                window.location.href = '/admin/login.html';
+            }
+        }
+
+        // Logout
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+            window.location.href = '/admin/login.html';
+        }
+
+        // Load stats
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/admin/stats', { credentials: 'include' });
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById('pendingRegistrations').textContent = data.data.pendingRegistrations;
+                    document.getElementById('totalRegistrations').textContent = data.data.totalRegistrations;
+                    document.getElementById('unreadContacts').textContent = data.data.unreadContacts;
+                    document.getElementById('totalContents').textContent = data.data.totalContents;
+
+                    // Recent registrations
+                    const regTbody = document.getElementById('recentRegistrations');
+                    if (data.data.recentRegistrations.length === 0) {
+                        regTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">Chưa có đăng ký</td></tr>';
+                    } else {
+                        regTbody.innerHTML = data.data.recentRegistrations.map(r => `
+              <tr>
+                <td>${r.full_name}</td>
+                <td>${r.phone}</td>
+                <td>${r.program}</td>
+                <td>${r.country}</td>
+                <td><span class="badge ${r.status}">${r.status === 'pending' ? 'Chờ xử lý' : r.status === 'contacted' ? 'Đã liên hệ' : r.status}</span></td>
+              </tr>
+            `).join('');
+                    }
+
+                    // Recent contacts
+                    const conTbody = document.getElementById('recentContacts');
+                    if (data.data.recentContacts.length === 0) {
+                        conTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#64748b;">Chưa có liên hệ</td></tr>';
+                    } else {
+                        conTbody.innerHTML = data.data.recentContacts.map(c => `
+              <tr>
+                <td>${c.full_name}</td>
+                <td>${c.phone}</td>
+                <td>${c.subject}</td>
+                <td><span class="badge ${c.is_read ? 'contacted' : 'unread'}">${c.is_read ? 'Đã đọc' : 'Chưa đọc'}</span></td>
+              </tr>
+            `).join('');
+                    }
+                }
+            } catch (e) {
+                console.error('Load stats error:', e);
+            }
+        }
+
+        checkAuth();
+        loadStats();
+    </script>
+</body>
+
+</html>
